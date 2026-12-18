@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mudgar practice</title>
 <style>*{box-sizing:border-box}body{margin:0;background:#f5f5ee;color:#133e35;font:16px/1.5 system-ui}main{min-height:100svh;display:grid;place-items:center;padding:20px}form{width:min(100%,408px);background:white;padding:32px;border-radius:20px;border:1px solid #d5dfd6}h1{font:normal 36px Georgia;margin:0 0 22px}input,button{font:inherit;width:100%;border-radius:10px;padding:13px;margin:8px 0;border:1px solid #b5c7bc}button{background:#164d40;color:white;cursor:pointer}small{color:#536f63;display:block}#msg{color:#90431f}button:disabled{opacity:.7}body{color-scheme:light;background:linear-gradient(135deg,#f4f7ed,#fdf9f0 66%,#faecda)}form{border:1px solid #e1e6d9;box-shadow:0 20px 55px #47592e0c;overflow:hidden}h1{letter-spacing:-1.2px;margin-bottom:8px}p{font-size:15px;color:#586e63;margin:0 0 24px}label{font-weight:600;font-size:14px}button{background:#2c7058;font-weight:600}input{color:#25493f;background:white}input:focus{outline:3px solid #f6c795;border-color:#bf8456}.sunrise{margin:-32px -32px 24px;height:127px;background:radial-gradient(ellipse 75% 68% at 0 114%,#98b8a0 0 99%,transparent 100%),radial-gradient(ellipse 83% 69% at 115% 125%,#68977c 0 99%,transparent 100%),radial-gradient(ellipse 82% 62% at 77% 119%,#c7d7ae 0 99%,transparent 100%),radial-gradient(circle at 64% 82%,#f3af72 0 49px,transparent 50px 61px,#edc68e 62px 63px,transparent 64px 74px,#efce9f 75px 76px,transparent 77px),#fcf1dd}</style>
-<main><form><div class="sunrise"></div><h1>Mudgar practice</h1><p>Exercise library and guided workouts</p><label for="code">Passcode</label><input id="code" type="password" required autocomplete="current-password" autocapitalize="off" spellcheck="false"><button id="unlock">Open library & workouts</button><small id="msg" role="status"></small></form></main>
+<main><form><div class="sunrise"></div><h1>Mudgar practice</h1><p>Exercise library and guided workouts</p><label for="code">8-digit PIN</label><input id="code" type="password" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" required autocomplete="current-password" autocapitalize="off" spellcheck="false"><button id="unlock">Open library & workouts</button><small id="msg" role="status"></small></form></main>
 <script>
 (async()=>{
 const form=document.querySelector('form'),msg=document.querySelector('#msg'),submit=document.querySelector('button');
@@ -11,7 +11,7 @@ form.onsubmit=async e=>{
  try{
  const enc=new TextEncoder();
  const material=await crypto.subtle.importKey('raw',enc.encode(document.querySelector('input').value.trim()),'PBKDF2',false,['deriveKey']);
- const data=await readBytes('library.bin?v=201b96d0451d');
+ const data=await readBytes('library.bin?v=27d41e056980');
  const wrapping=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:data.slice(0,16)},material,{name:'AES-GCM',length:256},false,['decrypt']);
  const aes=await crypto.subtle.importKey('raw',await openData(wrapping,data.slice(16,76)),'AES-GCM',false,['decrypt']);
  const payload=JSON.parse(new TextDecoder().decode(await openData(aes,data.slice(76))));
@@ -26,7 +26,7 @@ form.onsubmit=async e=>{
  return cache.get(id)
  };
  document.open();document.write(payload.html);document.close()
- }catch(err){msg.textContent=err.name==='OperationError'?'Check your passcode and try again.':'Could not open the library. Check your connection and retry.';submit.disabled=false}
+ }catch(err){msg.textContent=err.name==='OperationError'?'Check your PIN and try again.':'Could not open the library. Check your connection and retry.';submit.disabled=false}
 };
 })();
 </script></html>
