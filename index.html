@@ -11,7 +11,7 @@ form.onsubmit=async e=>{
  try{
  const enc=new TextEncoder();
  const material=await crypto.subtle.importKey('raw',enc.encode(document.querySelector('input').value.trim()),'PBKDF2',false,['deriveKey']);
- const data=await readBytes('library.bin?v=29565011da16');
+ const data=await readBytes('library.bin?v=c65884658caf');
  const wrapping=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:data.slice(0,16)},material,{name:'AES-GCM',length:256},false,['decrypt']);
  const aes=await crypto.subtle.importKey('raw',await openData(wrapping,data.slice(16,76)),'AES-GCM',false,['decrypt']);
  const payload=JSON.parse(new TextDecoder().decode(await openData(aes,data.slice(76))));
